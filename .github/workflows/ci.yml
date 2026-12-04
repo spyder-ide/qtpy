@@ -122,7 +122,7 @@ jobs:
         shell: bash
         run: |
           sudo apt update
-          sudo apt install libpulse-dev libegl1-mesa-dev libopengl0 gstreamer1.0-gl
+          sudo apt install libpulse-dev libegl1-mesa-dev libopengl0 gstreamer1.0-gl libva-drm2
       - uses: tlambert03/setup-qt-libs@v1
       - name: Install Conda
         uses: conda-incubator/setup-miniconda@v3
