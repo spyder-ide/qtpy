@@ -7,6 +7,7 @@
 
 """Provides utility functions for use by QtPy itself."""
 from functools import cache, wraps
+from operator import index
 from typing import TYPE_CHECKING
 
 from . import QtModuleNotInstalledError
@@ -77,8 +78,13 @@ def patch_qfont_set_weight(qfont):
 
     @wraps(set_weight)
     def set_weight_compat(self, weight, /):
-        # Leave bool and other integer subclasses to the binding.
-        if type(weight) is int and 1 <= weight <= 1000:  # noqa: E721
+        if isinstance(weight, int):
+            weight = index(weight)
+            # PySide6 can truncate enum values that do not fit in a C++ int.
+            # Qt handles the font weight range and its warning in setWeight.
+            if not -(2**31) <= weight < 2**31:
+                msg = "font weight does not fit in a C++ int"
+                raise OverflowError(msg)
             weight = qfont.Weight(weight)
         return set_weight(self, weight)
 

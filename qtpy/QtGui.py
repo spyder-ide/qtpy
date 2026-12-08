@@ -129,7 +129,7 @@ elif PYSIDE2:
 elif PYSIDE6:
     from PySide6.QtGui import *
 
-    from ._utils import patch_qfont_set_weight as _patch_qfont_set_weight
+    from ._utils import patch_qfont_set_weight
 
     # Attempt to import QOpenGL* classes, but if that fails,
     # don't raise an exception until the name is explicitly accessed.
@@ -147,7 +147,7 @@ elif PYSIDE6:
     # Backport `QFileSystemModel` moved to QtGui in Qt6
     from PySide6.QtWidgets import QFileSystemModel
 
-    _patch_qfont_set_weight(QFont)
+    patch_qfont_set_weight(QFont)
 
     QFontMetrics.width = lambda self, *args, **kwargs: self.horizontalAdvance(
         *args,
