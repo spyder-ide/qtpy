@@ -12,6 +12,7 @@ from qtpy import (
     PYQT_VERSION,
     PYSIDE2,
     PYSIDE6,
+    QT6,
     QT_VERSION,
     QtCore,
     QtGui,
@@ -27,6 +28,37 @@ def _run_in_fresh_interpreter(code):
         [sys.executable, "-c", textwrap.dedent(code)],
         check=True,
         env=env,
+    )
+
+
+def test_qfont_setweight():
+    """Accept integer weights from generated forms as well as enum members."""
+    font = QtGui.QFont()
+    font.setWeight(int(QtGui.QFont.Bold))
+    assert font.weight() == QtGui.QFont.Bold
+    font.setWeight(75)
+    assert int(font.weight()) == 75
+    font.setWeight(True)
+    assert int(font.weight()) == 1
+    font.setWeight(QtGui.QFont.Normal)
+    assert font.weight() == QtGui.QFont.Normal
+
+    with pytest.raises(TypeError):
+        font.setWeight("700")
+
+
+@pytest.mark.skipif(not QT6, reason="Qt 6 uses a 1-1000 font weight scale")
+@pytest.mark.parametrize("as_enum", [False, True], ids=["int", "enum"])
+@pytest.mark.parametrize(("weight", "expected"), [(0, 1), (1001, 1000)])
+def test_qfont_setweight_out_of_range(qtlog, weight, expected, as_enum):
+    font = QtGui.QFont()
+    font.setWeight(QtGui.QFont.Weight(weight) if as_enum else weight)
+
+    assert int(font.weight()) == expected
+    assert any(
+        record.type_name == "QtWarningMsg"
+        and record.message.startswith("QFont::setWeight: Weight must be")
+        for record in qtlog.records
     )
 
 

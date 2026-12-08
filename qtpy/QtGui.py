@@ -131,6 +131,8 @@ elif PYSIDE2:
 elif PYSIDE6:
     from PySide6.QtGui import *
 
+    from ._utils import patch_qfont_set_weight
+
     # Attempt to import QOpenGL* classes, but if that fails,
     # don't raise an exception until the name is explicitly accessed.
     # See https://github.com/spyder-ide/qtpy/pull/387/
@@ -156,6 +158,8 @@ elif PYSIDE6:
                 "missing_package": "QtWidgets",
                 "import_error": error,
             }
+
+    patch_qfont_set_weight(QFont)
 
     QFontMetrics.width = lambda self, *args, **kwargs: self.horizontalAdvance(
         *args,

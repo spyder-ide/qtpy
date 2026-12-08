@@ -6,7 +6,7 @@
 # -----------------------------------------------------------------------------
 
 """Provides utility functions for use by QtPy itself."""
-from functools import wraps
+from functools import cache, wraps
 from typing import TYPE_CHECKING
 
 from . import QtModuleNotInstalledError
@@ -68,6 +68,20 @@ def possibly_static_exec_(cls, *args, **kwargs):
         return args[0].exec_(*args[1:], **kwargs)
 
     return cls.exec_(*args, **kwargs)
+
+
+@cache  # Reloading QtGui must not wrap the same binding method twice.
+def patch_qfont_set_weight(qfont):
+    """Accept integer font weights emitted by PyQt6's UI compiler on PySide6."""
+    set_weight = qfont.setWeight
+
+    @wraps(set_weight)
+    def set_weight_compat(self, weight, /):
+        if isinstance(weight, int):
+            weight = qfont.Weight(weight)
+        return set_weight(self, weight)
+
+    qfont.setWeight = set_weight_compat
 
 
 def set_shortcut(self, shortcut, old_set_shortcut):
