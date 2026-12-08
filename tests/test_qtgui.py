@@ -1,6 +1,9 @@
 """Test QtGui."""
 
+import os
+import subprocess
 import sys
+import textwrap
 
 import pytest
 
@@ -15,6 +18,16 @@ from qtpy import (
     QtWidgets,
     _parse_version,
 )
+
+
+def _run_in_fresh_interpreter(code):
+    """Run `code` in a fresh interpreter so module import state is clean."""
+    env = dict(os.environ, QT_API="pyside6")
+    subprocess.run(
+        [sys.executable, "-c", textwrap.dedent(code)],
+        check=True,
+        env=env,
+    )
 
 
 def test_qfontmetrics_width(qtbot):
@@ -246,3 +259,44 @@ def test_opengl_imports():
 def test_theme_icon_enum():
     """Test `QIcon.ThemeIcon` presence and work."""
     QtGui.QIcon.fromTheme(QtGui.QIcon.ThemeIcon.AddressBookNew)
+
+
+@pytest.mark.skipif(not PYSIDE6, reason="Targeted to PySide6")
+def test_qtgui_star_import_includes_lazy_names():
+    """Test `from qtpy.QtGui import *` still provides lazily imported names."""
+    _run_in_fresh_interpreter(
+        """
+        from qtpy.QtGui import *
+        from PySide6.QtWidgets import QFileSystemModel as expected
+        assert QFileSystemModel is expected
+        """,
+    )
+
+
+@pytest.mark.skipif(not PYSIDE6, reason="Targeted to PySide6")
+def test_qtgui_import_without_qtwidgets():
+    """
+    Test importing QtGui works even when QtWidgets is unavailable.
+
+    See https://github.com/spyder-ide/qtpy/issues/536
+    """
+    _run_in_fresh_interpreter(
+        """
+        import sys
+        # Emulate a deployment (e.g. a QML-only Android app) that does not
+        # bundle QtWidgets by making the module unimportable.
+        sys.modules["PySide6.QtWidgets"] = None
+        from qtpy import QtGui, QtModuleNotInstalledError
+        # Other names are still available
+        assert QtGui.QAction is not None
+        assert QtGui.QFontMetrics is not None
+        # Only accessing the backported name raises a helpful error
+        try:
+            QtGui.QFileSystemModel
+        except QtModuleNotInstalledError as error:
+            assert "PySide6.QtWidgets" in str(error)
+            assert isinstance(error.__cause__, ImportError)
+        else:
+            raise AssertionError("QtModuleNotInstalledError not raised")
+        """,
+    )
