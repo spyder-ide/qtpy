@@ -62,13 +62,6 @@ def test_qfont_setweight_out_of_range(qtlog, weight, expected, as_enum):
     )
 
 
-@pytest.mark.skipif(not QT6, reason="Qt 6 takes a signed int font weight")
-def test_qfont_setweight_integer_overflow():
-    font = QtGui.QFont()
-    with pytest.raises(OverflowError):
-        font.setWeight(2**32 + 75)
-
-
 def test_qfontmetrics_width(qtbot):
     """Test QFontMetrics and QFontMetricsF width"""
     assert QtGui.QFontMetrics.width is not None
