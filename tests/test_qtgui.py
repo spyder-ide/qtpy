@@ -17,16 +17,15 @@ from qtpy import (
 )
 
 
-@pytest.mark.skipif(not PYSIDE6, reason="PySide6-specific weight conversion")
 def test_qfont_setweight():
-    """PySide6 accepts the integer weights emitted by PyQt6's UI compiler."""
+    """Accept integer weights from generated forms as well as enum members."""
     font = QtGui.QFont()
-    font.setWeight(700)
-    assert font.weight() == QtGui.QFont.Weight.Bold
-    font.setWeight(450)
-    assert int(font.weight()) == 450
-    font.setWeight(QtGui.QFont.Weight.Normal)
-    assert font.weight() == QtGui.QFont.Weight.Normal
+    font.setWeight(int(QtGui.QFont.Bold))
+    assert font.weight() == QtGui.QFont.Bold
+    font.setWeight(75)
+    assert int(font.weight()) == 75
+    font.setWeight(QtGui.QFont.Normal)
+    assert font.weight() == QtGui.QFont.Normal
 
     with pytest.raises(TypeError):
         font.setWeight("700")

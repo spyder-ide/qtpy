@@ -9,7 +9,6 @@
 """Provides QtGui classes and functions."""
 
 from functools import partialmethod
-from functools import wraps as _wraps
 
 from . import PYQT5, PYQT6, PYSIDE2, PYSIDE6, _parse_version
 from . import QT_VERSION as _qt_version
@@ -130,6 +129,8 @@ elif PYSIDE2:
 elif PYSIDE6:
     from PySide6.QtGui import *
 
+    from ._utils import patch_qfont_set_weight as _patch_qfont_set_weight
+
     # Attempt to import QOpenGL* classes, but if that fails,
     # don't raise an exception until the name is explicitly accessed.
     # See https://github.com/spyder-ide/qtpy/pull/387/
@@ -146,19 +147,7 @@ elif PYSIDE6:
     # Backport `QFileSystemModel` moved to QtGui in Qt6
     from PySide6.QtWidgets import QFileSystemModel
 
-    # Keep the original binding method when this module is reloaded.
-    if "_qfont_set_weight" not in globals():
-        _qfont_set_weight = QFont.setWeight
-
-        @_wraps(_qfont_set_weight)
-        def _set_weight(self, weight, /):
-            # PyQt6's UI compiler emits plain integers. Leave bool and other
-            # integer subclasses to the binding's existing type checks.
-            if type(weight) is int and 1 <= weight <= 1000:  # noqa: E721
-                weight = QFont.Weight(weight)
-            return _qfont_set_weight(self, weight)
-
-        QFont.setWeight = _set_weight
+    _patch_qfont_set_weight(QFont)
 
     QFontMetrics.width = lambda self, *args, **kwargs: self.horizontalAdvance(
         *args,
