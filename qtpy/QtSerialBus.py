@@ -8,7 +8,7 @@
 """Provides QtSerialBus classes and functions."""
 
 from . import (
-    parse,
+    _parse_version,
     PYQT5,
     PYQT6,
     PYSIDE2,
@@ -24,7 +24,7 @@ elif PYQT6:
 elif PYSIDE2:
     from PySide2.QtSerialBus import *
 elif PYSIDE6:
-    if parse(PYSIDE_VERSION) >= parse('6.5'):
+    if _parse_version(PYSIDE_VERSION) >= _parse_version('6.5'):
         from PySide6.QtSerialBus import *
     else:
         raise QtBindingMissingModuleError(name='QtSerialBus')
