@@ -8,14 +8,14 @@
 """Provides QtLocation classes and functions."""
 
 from . import (
-    _parse_version,
     PYQT5,
     PYQT6,
+    PYQT_VERSION,
     PYSIDE2,
     PYSIDE6,
-    PYQT_VERSION,
     PYSIDE_VERSION,
     QtBindingMissingModuleError,
+    _parse_version,
 )
 
 if PYQT5:

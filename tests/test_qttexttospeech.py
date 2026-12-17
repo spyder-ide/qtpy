@@ -1,6 +1,6 @@
 import pytest
 
-from qtpy import PYQT5, PYQT_VERSION, PYSIDE2, _parse_version, QT_VERSION
+from qtpy import PYQT5, PYQT_VERSION, PYSIDE2, QT_VERSION, _parse_version
 
 
 @pytest.mark.skipif(

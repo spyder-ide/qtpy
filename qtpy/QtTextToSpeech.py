@@ -8,13 +8,13 @@
 """Provides QtTextToSpeech classes and functions."""
 
 from qtpy import (
-    _parse_version,
     PYQT5,
     PYQT6,
     PYSIDE2,
     PYSIDE6,
     PYSIDE_VERSION,
     QtBindingMissingModuleError,
+    _parse_version,
 )
 
 if PYQT5:
