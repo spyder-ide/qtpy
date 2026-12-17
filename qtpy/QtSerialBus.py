@@ -1,8 +1,8 @@
 # -----------------------------------------------------------------------------
-# Copyright © 2009- The Spyder Development Team
+# Copyright (c) 2023- QtPy contributors
 #
-# Licensed under the terms of the MIT License
-# (see LICENSE.txt for details)
+# Released under the terms of the MIT License
+# (see LICENSE.txt in the project root directory for details)
 # -----------------------------------------------------------------------------
 
 """Provides QtSerialBus classes and functions."""

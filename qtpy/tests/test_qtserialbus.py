@@ -11,7 +11,7 @@ from qtpy import (
 
 @pytest.mark.skipif(not PYSIDE6 or parse(PYSIDE_VERSION) >= parse('6.5'), reason='.')
 def test_qtserialbus_pyside6_below_6_5():
-    with pytest.raises(QtBindingMissingModuleError) as excinfo:
+    with pytest.raises(QtBindingMissingModuleError):
         from qtpy import QtSerialBus
 
 
