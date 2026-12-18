@@ -7,27 +7,25 @@
 
 """Provides QtTextToSpeech classes and functions."""
 
-from qtpy import (
+from . import (
     PYQT5,
     PYQT6,
     PYSIDE2,
     PYSIDE6,
-    PYSIDE_VERSION,
     QtBindingMissingModuleError,
-    _parse_version,
 )
 
 if PYQT5:
     from PyQt5.QtTextToSpeech import *
 elif PYQT6:
-    if _parse_version(PYSIDE_VERSION) >= _parse_version("6.5"):
-        from PySide6.QtTextToSpeech import *
-    else:
-        raise QtBindingMissingModuleError(name="QtTextToSpeech")
+    try:
+        from PyQt6.QtTextToSpeech import *  # Only available on PyPI for 6.5+
+    except ModuleNotFoundError as error:
+        raise QtBindingMissingModuleError(name="QtTextToSpeech") from error
 elif PYSIDE2:
     from PySide2.QtTextToSpeech import *
 elif PYSIDE6:
-    if _parse_version(PYSIDE_VERSION) >= _parse_version("6.5"):
-        from PySide6.QtTextToSpeech import *
-    else:
-        raise QtBindingMissingModuleError(name="QtTextToSpeech")
+    try:
+        from PySide6.QtTextToSpeech import *  # Only available on PyPI for 6.5+
+    except ModuleNotFoundError as error:
+        raise QtBindingMissingModuleError(name="QtTextToSpeech") from error

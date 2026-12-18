@@ -51,7 +51,7 @@ if [ "$USE_CONDA" = "No" ]; then
     if [ "${1}" = "pyqt5" ]; then
 
         if [ "$PYQT_EXTRAS" = "Yes" ]; then
-            pip install pyqt5==${PYQT5_VERSION}.* \
+            pip install "pyqt5==${PYQT5_VERSION}.*, != 5.15.12" \
             PyQtWebEngine==${PYQT5_VERSION}.* \
             QScintilla==${QSCINTILLA_VERSION}.* \
             PyQt3D==${PYQT5_VERSION}.* \

@@ -5,23 +5,18 @@ import pytest
 from qtpy import (
     PYSIDE6,
     PYSIDE_VERSION,
-    QtBindingMissingModuleError,
     _parse_version,
 )
+from tests.utils import not_using_conda
 
 
 @pytest.mark.skipif(
-    not PYSIDE6 or _parse_version(PYSIDE_VERSION) >= _parse_version("6.5"),
-    reason="Should be available with PySide6 >=6.5.",
-)
-def test_qtserialbus_pyside6_below_6_5():
-    with pytest.raises(QtBindingMissingModuleError):
-        from qtpy import QtSerialBus
-
-
-@pytest.mark.skipif(
-    PYSIDE6 and _parse_version(PYSIDE_VERSION) < _parse_version("6.5"),
-    reason="Only available for PySide6 >= 6.5",
+    not (
+        PYSIDE6
+        and _parse_version(PYSIDE_VERSION) >= _parse_version("6.5")
+        and not_using_conda()
+    ),
+    reason="Only available for PySide6 >= 6.5 on PyPI",
 )
 def test_qtserialbus():
     """Test the qtpy.QtSerialBus namespace"""

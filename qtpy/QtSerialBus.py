@@ -12,19 +12,13 @@ from . import (
     PYQT6,
     PYSIDE2,
     PYSIDE6,
-    PYSIDE_VERSION,
     QtBindingMissingModuleError,
-    _parse_version,
 )
 
-if PYQT5:
-    from PyQt5.QtSerialBus import *
-elif PYQT6:
-    from PyQt6.QtSerialBus import *
-elif PYSIDE2:
-    from PySide2.QtSerialBus import *
+if PYQT5 or PYQT6 or PYSIDE2:
+    raise QtBindingMissingModuleError(name="QtSerialBus")
 elif PYSIDE6:
-    if _parse_version(PYSIDE_VERSION) >= _parse_version("6.5"):
-        from PySide6.QtSerialBus import *
-    else:
-        raise QtBindingMissingModuleError(name="QtSerialBus")
+    try:
+        from PySide6.QtSerialBus import *  # Only available on PyPI for 6.5+
+    except ModuleNotFoundError as error:
+        raise QtBindingMissingModuleError(name="QtSerialBus") from error

@@ -10,25 +10,19 @@
 from . import (
     PYQT5,
     PYQT6,
-    PYQT_VERSION,
     PYSIDE2,
     PYSIDE6,
-    PYSIDE_VERSION,
     QtBindingMissingModuleError,
-    _parse_version,
 )
 
 if PYQT5:
     from PyQt5.QtLocation import *
 elif PYQT6:
-    if _parse_version(PYQT_VERSION) >= _parse_version("6.5"):
-        from PyQt6.QtLocation import *
-    else:
-        raise QtBindingMissingModuleError(name="QtLocation")
+    raise QtBindingMissingModuleError(name="QtLocation")
 elif PYSIDE2:
     from PySide2.QtLocation import *
 elif PYSIDE6:
-    if _parse_version(PYSIDE_VERSION) >= _parse_version("6.5"):
-        from PySide6.QtLocation import *
-    else:
-        raise QtBindingMissingModuleError(name="QtLocation")
+    try:
+        from PySide6.QtLocation import *  # Only available on PyPI for 6.5+
+    except ModuleNotFoundError as error:
+        raise QtBindingMissingModuleError(name="QtLocation") from error
