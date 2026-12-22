@@ -1,7 +1,10 @@
 """Test QtCore."""
 
 import enum
+import os
+import subprocess
 import sys
+import textwrap
 from datetime import date, datetime, time
 
 import pytest
@@ -204,6 +207,40 @@ def test_qtgui_namespace_mightBeRichText():
     See: https://doc.qt.io/qt-5/qt-sub-qtgui.html
     """
     assert QtCore.Qt.mightBeRichText is not None
+    assert QtCore.Qt.mightBeRichText("<b>bold</b>")
+    assert not QtCore.Qt.mightBeRichText("plain")
+
+
+@pytest.mark.skipif(not PYQT6, reason="PyQt6 specific test")
+def test_pyqt6_qtcore_import_no_qtgui_importerror():
+    """Verify importing QtCore on PyQt6 avoids importing nonexistent QtGui.Qt."""
+    code = textwrap.dedent(
+        """
+        import sys
+
+        qtcore_errors = []
+
+        def trace(frame, event, arg):
+            if (
+                event == "exception"
+                and frame.f_code.co_filename.endswith("QtCore.py")
+                and issubclass(arg[0], ImportError)
+            ):
+                qtcore_errors.append(str(arg[1]))
+            return trace
+
+        sys.settrace(trace)
+        from qtpy import QtCore
+        sys.settrace(None)
+
+        assert not qtcore_errors, qtcore_errors
+        assert not hasattr(QtCore, "QtGui")
+        assert QtCore.Qt.mightBeRichText("<b>bold</b>")
+        assert not QtCore.Qt.mightBeRichText("plain")
+    """,
+    )
+    env = dict(os.environ, QT_API="pyqt6")
+    subprocess.run([sys.executable, "-c", code], check=True, env=env)
 
 
 def test_itemflags_typedef():
