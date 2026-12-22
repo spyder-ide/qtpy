@@ -237,7 +237,7 @@ def test_pyqt6_qtcore_import_no_qtgui_importerror():
         assert not hasattr(QtCore, "QtGui")
         assert QtCore.Qt.mightBeRichText("<b>bold</b>")
         assert not QtCore.Qt.mightBeRichText("plain")
-    """
+    """,
     )
     env = dict(os.environ, QT_API="pyqt6")
     subprocess.run([sys.executable, "-c", code], check=True, env=env)
