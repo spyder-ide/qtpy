@@ -60,7 +60,7 @@ if [ "$USE_CONDA" = "No" ]; then
             PyQtNetworkAuth==${PYQT5_VERSION}.* \
             PyQtPurchasing==${PYQT5_VERSION}.*
         else
-            pip install pyqt5==${PYQT5_VERSION}.* \
+            pip install "pyqt5==${PYQT5_VERSION}.*, != 5.15.12" \
             PyQtWebEngine==${PYQT5_VERSION}.* \
             QScintilla==${QSCINTILLA_VERSION}.*
         fi
