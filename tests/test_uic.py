@@ -5,14 +5,9 @@ import warnings
 
 import pytest
 
-from qtpy import PYSIDE2, PYSIDE6, PYSIDE_VERSION, QtWidgets, _parse_version
+from qtpy import PYSIDE6, PYSIDE_VERSION, QtWidgets, _parse_version, uic
 from qtpy.QtWidgets import QComboBox
-from tests.utils import pytest_importorskip, using_conda
-
-if PYSIDE2:
-    pytest_importorskip("pyside2uic", reason="pyside2uic not installed")
-
-from qtpy import uic
+from tests.utils import using_conda
 
 QCOMBOBOX_SUBCLASS = """
 from qtpy.QtWidgets import QComboBox
@@ -60,12 +55,13 @@ def test_load_ui(qtbot):
 
 
 @pytest.mark.skipif(
-    PYSIDE6
-    and using_conda()
-    and _parse_version(PYSIDE_VERSION) < _parse_version("6.5")
-    and (sys.platform in ("darwin", "linux"))
-    or PYSIDE6
-    and _parse_version(PYSIDE_VERSION) >= _parse_version("6.12"),
+    (
+        PYSIDE6
+        and using_conda()
+        and _parse_version(PYSIDE_VERSION) < _parse_version("6.5")
+        and (sys.platform in ("darwin", "linux"))
+    )
+    or (PYSIDE6 and _parse_version(PYSIDE_VERSION) >= _parse_version("6.12")),
     reason="pyside6-uic command not contained in any conda-forge packages/versions.",
 )
 def test_load_ui_type(qtbot):
