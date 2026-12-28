@@ -21,7 +21,7 @@ jobs:
   test:
     name: Test ${{ matrix.os }} Python ${{ matrix.python-version }} conda=${{ matrix.use-conda }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 10
     defaults:
       run:
         shell: ${{ matrix.special-invocation }}bash -l {0}
@@ -43,12 +43,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15-intel]
+        os: [ubuntu-latest, windows-latest, macos-15]
         python-version: ['3.11', '3.13']
         use-conda: ['Yes', 'No']
         qt5-version-default: ['5.12']
         qt6-version-default: ['6.5']
-        qscintilla-version-default: ['2.13']
+        qscintilla-version-default: ['2.14']
         pyqt-extras-default: ['No']
         include:
         - os: ubuntu-latest
@@ -80,7 +80,7 @@ jobs:
           use-conda: 'Yes'
           pyside6-version: '6.12'  # Test upper bound
         exclude:
-        - os: macos-15-intel
+        - os: macos-15
           python-version: '3.11'
           use-conda: 'Yes'
     steps:
