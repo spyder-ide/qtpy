@@ -86,7 +86,7 @@ elif PYQT6:
         **kwargs,
     )
     # Handle of `exec_` for `QApplication`, `QDialog` and `QMenu` exec varies
-    # here due to it having the possibility of being in static or not. 
+    # here due to it having the possibility of being in static or not.
     # For more info see spyder-ide/qtpy#473
     QApplication.exec_ = QApplication.exec
     QDialog.exec_ = lambda self, *args, **kwargs: self.exec(*args, **kwargs)
