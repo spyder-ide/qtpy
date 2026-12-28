@@ -1,10 +1,7 @@
 """Test QtCore."""
 
 import enum
-import os
-import subprocess
 import sys
-import textwrap
 from datetime import date, datetime, time
 
 import pytest
@@ -18,6 +15,7 @@ from qtpy import (
     QtCore,
     _parse_version,
 )
+from tests.utils import run_in_fresh_interpreter
 
 _now = datetime.now()
 # Make integer milliseconds; `floor` here, don't `round`!
@@ -214,7 +212,7 @@ def test_qtgui_namespace_mightBeRichText():
 @pytest.mark.skipif(not PYQT6, reason="PyQt6 specific test")
 def test_pyqt6_qtcore_import_no_qtgui_importerror():
     """Verify importing QtCore on PyQt6 avoids importing nonexistent QtGui.Qt."""
-    code = textwrap.dedent(
+    run_in_fresh_interpreter(
         """
         import sys
 
@@ -237,10 +235,9 @@ def test_pyqt6_qtcore_import_no_qtgui_importerror():
         assert not hasattr(QtCore, "QtGui")
         assert QtCore.Qt.mightBeRichText("<b>bold</b>")
         assert not QtCore.Qt.mightBeRichText("plain")
-    """,
+        """,
+        binding="pyqt6",
     )
-    env = dict(os.environ, QT_API="pyqt6")
-    subprocess.run([sys.executable, "-c", code], check=True, env=env)
 
 
 def test_itemflags_typedef():
