@@ -15,6 +15,7 @@ from qtpy import (
     QtCore,
     _parse_version,
 )
+from tests.utils import run_in_fresh_interpreter
 
 _now = datetime.now()
 # Make integer milliseconds; `floor` here, don't `round`!
@@ -204,6 +205,39 @@ def test_qtgui_namespace_mightBeRichText():
     See: https://doc.qt.io/qt-5/qt-sub-qtgui.html
     """
     assert QtCore.Qt.mightBeRichText is not None
+    assert QtCore.Qt.mightBeRichText("<b>bold</b>")
+    assert not QtCore.Qt.mightBeRichText("plain")
+
+
+@pytest.mark.skipif(not PYQT6, reason="PyQt6 specific test")
+def test_pyqt6_qtcore_import_no_qtgui_importerror():
+    """Verify importing QtCore on PyQt6 avoids importing nonexistent QtGui.Qt."""
+    run_in_fresh_interpreter(
+        """
+        import sys
+
+        qtcore_errors = []
+
+        def trace(frame, event, arg):
+            if (
+                event == "exception"
+                and frame.f_code.co_filename.endswith("QtCore.py")
+                and issubclass(arg[0], ImportError)
+            ):
+                qtcore_errors.append(str(arg[1]))
+            return trace
+
+        sys.settrace(trace)
+        from qtpy import QtCore
+        sys.settrace(None)
+
+        assert not qtcore_errors, qtcore_errors
+        assert not hasattr(QtCore, "QtGui")
+        assert QtCore.Qt.mightBeRichText("<b>bold</b>")
+        assert not QtCore.Qt.mightBeRichText("plain")
+        """,
+        binding="pyqt6",
+    )
 
 
 def test_itemflags_typedef():
