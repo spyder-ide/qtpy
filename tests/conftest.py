@@ -2,6 +2,10 @@ import os
 
 import pytest
 
+# Workaround to prevent calls to `QApplication.arguments` when creating a window on Linux via the Qt's XCB platform
+# plugin, which causes a segfault with PyQt5 5.15.13
+os.environ.setdefault("RESOURCE_NAME", "qtpy")
+
 
 def pytest_configure(config):
     """Configure the test environment."""
