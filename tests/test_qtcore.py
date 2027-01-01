@@ -11,6 +11,7 @@ from qtpy import (
     PYQT6,
     PYQT_VERSION,
     PYSIDE2,
+    PYSIDE6,
     PYSIDE_VERSION,
     QtCore,
     _parse_version,
@@ -207,6 +208,26 @@ def test_qtgui_namespace_mightBeRichText():
     assert QtCore.Qt.mightBeRichText is not None
     assert QtCore.Qt.mightBeRichText("<b>bold</b>")
     assert not QtCore.Qt.mightBeRichText("plain")
+
+
+@pytest.mark.skipif(not PYSIDE6, reason="PySide6 specific test")
+def test_pyside6_qtcore_defers_qtgui_import():
+    """QtCore should work without QtGui until rich text detection is used."""
+    run_in_fresh_interpreter(
+        """
+        import sys
+
+        # Emulate PySide6-Essentials. The optional QtDataVisualization
+        # add-on imports QtGui independently when qtpy is initialized.
+        sys.modules["PySide6.QtDataVisualization"] = None
+        from qtpy import QtCore
+
+        assert "PySide6.QtGui" not in sys.modules
+        assert QtCore.Qt.mightBeRichText("<b>bold</b>")
+        assert not QtCore.Qt.mightBeRichText("plain")
+        """,
+        binding="pyside6",
+    )
 
 
 @pytest.mark.skipif(not PYQT6, reason="PyQt6 specific test")
