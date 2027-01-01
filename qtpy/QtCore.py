@@ -129,10 +129,14 @@ elif PYSIDE6:
 
     # Missing QtGui utility functions on Qt
     if getattr(Qt, "mightBeRichText", None) is None:
-        from PySide6.QtGui import Qt as guiQt
 
-        Qt.mightBeRichText = guiQt.mightBeRichText
-        del guiQt
+        def _might_be_rich_text(*args, **kwargs):
+            # Keep QtCore usable without QtGui until this utility is called.
+            from PySide6.QtGui import Qt as guiQt
+
+            return guiQt.mightBeRichText(*args, **kwargs)
+
+        Qt.mightBeRichText = staticmethod(_might_be_rich_text)
 
     # Alias deprecated ItemDataRole enum values removed in Qt6
     Qt.BackgroundColorRole = (
