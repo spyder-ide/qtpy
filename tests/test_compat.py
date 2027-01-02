@@ -53,6 +53,43 @@ def test_getimagebytes(qtbot):
     assert len(_bytes) == 100 * 100 * 4
 
 
+@pytest.mark.parametrize(
+    ("wrapper", "dialog_method"),
+    [
+        (compat.getopenfilename, "getOpenFileName"),
+        (compat.getopenfilenames, "getOpenFileNames"),
+        (compat.getsavefilename, "getSaveFileName"),
+    ],
+)
+def test_qfiledialog_wrapper_restores_stdout_on_error(
+    monkeypatch,
+    wrapper,
+    dialog_method,
+):
+    """Restore stdout/stderr on Windows even when the dialog raises.
+
+    The wrappers set both streams to None around the QFileDialog call
+    on Windows; without restoring them after an error, all later
+    output in the process is silently swallowed.
+    """
+
+    def raise_error(*args):
+        msg = "dialog failed"
+        raise RuntimeError(msg)
+
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setattr(
+        compat.QFileDialog,
+        dialog_method,
+        staticmethod(raise_error),
+    )
+    stdout, stderr = sys.stdout, sys.stderr
+    with pytest.raises(RuntimeError, match="dialog failed"):
+        wrapper()
+    assert sys.stdout is stdout
+    assert sys.stderr is stderr
+
+
 @pytest.mark.parametrize("accepted", [False, True])
 def test_getfont(qtbot, accepted):
     """Return (font, accepted) for a real dialog on every binding."""

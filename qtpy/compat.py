@@ -110,10 +110,21 @@ def _qfiledialog_wrapper(
         # On Windows platforms: redirect standard outputs
         _temp1, _temp2 = sys.stdout, sys.stderr
         sys.stdout, sys.stderr = None, None
-    result = func(parent, caption, basedir, filters, selectedfilter, options)
-    if sys.platform == "win32":
-        # On Windows platforms: restore standard outputs
-        sys.stdout, sys.stderr = _temp1, _temp2
+    try:
+        result = func(
+            parent,
+            caption,
+            basedir,
+            filters,
+            selectedfilter,
+            options,
+        )
+    finally:
+        if sys.platform == "win32":
+            # On Windows platforms: restore standard outputs, even
+            # when the dialog call raises, so later output is not
+            # silently swallowed by the None streams.
+            sys.stdout, sys.stderr = _temp1, _temp2
 
     output, selectedfilter = result
 
