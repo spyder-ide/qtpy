@@ -81,8 +81,30 @@ class QtBindingsNotFoundError(PythonQtError, ImportError):
 
     _msg = "No Qt bindings could be found"
 
-    def __init__(self):
-        super().__init__(self._msg)
+    def __init__(self, msg=None, errors=None, qt_api=None):
+        self.errors = dict(errors) if errors else {}
+        self.qt_api = qt_api
+        if msg is None:
+            if self.errors:
+                header = (
+                    f"Attempted bindings (QT_API={qt_api!r}):"
+                    if qt_api
+                    else "Attempted bindings:"
+                )
+                details = "\n".join(
+                    f"  - {name}: {err}" for name, err in self.errors.items()
+                )
+                msg = (
+                    f"{self._msg}.\n"
+                    f"{header}\n"
+                    f"{details}\n"
+                    "Please install one of PyQt6, PySide6, PyQt5, or PySide2, "
+                    "and avoid mixing pip and conda installations of the same "
+                    "binding."
+                )
+            else:
+                msg = self._msg
+        super().__init__(msg)
 
 
 class QtModuleNotFoundError(ModuleNotFoundError, PythonQtError):
@@ -223,6 +245,14 @@ if not os.environ.get("FORCE_QT_API"):
     elif "PySide2" in sys.modules:
         API = initial_api if initial_api in PYSIDE2_API else "pyside2"
 
+
+def _is_missing_binding_error(exc, package):
+    """Return True if ``exc`` indicates ``package`` itself is not installed."""
+    return exc.name in (None, package, f"{package}.QtCore")
+
+
+_binding_errors = {}
+
 if API in PYQT6_API:
     try:
         from PyQt6.QtCore import (
@@ -234,7 +264,10 @@ if API in PYQT6_API:
 
         QT6 = PYQT6 = True
 
-    except ImportError:
+    except ModuleNotFoundError as exc:
+        if not _is_missing_binding_error(exc, "PyQt6"):
+            raise
+        _binding_errors["PyQt6"] = exc
         API = "pyside6"
     else:
         os.environ[QT_API] = API
@@ -252,7 +285,10 @@ if API in PYSIDE6_API:
 
         QT6 = PYSIDE6 = True
 
-    except ImportError:
+    except ModuleNotFoundError as exc:
+        if not _is_missing_binding_error(exc, "PySide6"):
+            raise
+        _binding_errors["PySide6"] = exc
         API = "pyqt5"
     else:
         os.environ[QT_API] = API
@@ -292,7 +328,10 @@ if API in PYQT5_API:
 
             del macos_version
             del qt_ver
-    except ImportError:
+    except ModuleNotFoundError as exc:
+        if not _is_missing_binding_error(exc, "PyQt5"):
+            raise
+        _binding_errors["PyQt5"] = exc
         API = "pyside2"
     else:
         os.environ[QT_API] = API
@@ -319,8 +358,14 @@ if API in PYSIDE2_API:
 
             del macos_version
             del qt_ver
-    except ImportError:
-        raise QtBindingsNotFoundError from None
+    except ModuleNotFoundError as exc:
+        if not _is_missing_binding_error(exc, "PySide2"):
+            raise
+        _binding_errors["PySide2"] = exc
+        raise QtBindingsNotFoundError(
+            errors=_binding_errors,
+            qt_api=initial_api if binding_specified else None,
+        ) from None
     else:
         os.environ[QT_API] = API
 
